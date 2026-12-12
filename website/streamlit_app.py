@@ -2,7 +2,7 @@ import streamlit as st
 
 #Header and Summary box
 
-st.set_page_config(page_title="The Ctrip experiment", page_icon="☎")
+st.set_page_config(page_title="Does working from home work? - The Ctrip experiment", page_icon="☎")
 st.title("Does working from home work?")
 st.caption(
     "Shanghai, 2010–2011 · [Bloom, Liang, Roberts and Ying (2015)](https://doi.org/10.1093/qje/qju032)"
