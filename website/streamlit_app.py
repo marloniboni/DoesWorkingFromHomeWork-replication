@@ -143,4 +143,28 @@ st.write(
     "Both estimates include the same weeks before the experiment."
 )
 
+#results from PS3, Table 5
+results = pd.DataFrame({
+    "Measure": [
+        "Estimated gain (SD)", "Employee-clustered standard error",
+        "95% confidence interval (SD)", "Employees", "Weeks including baseline",
+        "Employee-week observations",
+    ],
+    "Full experiment": ["0.2324", "0.0628", "0.1087 to 0.3560", "249", "85", "17,806"],
+    "First 12 weeks": ["0.1923", "0.0857", "0.0234 to 0.3611", "249", "60", "13,018"],
+}).set_index("Measure")
+
+window = st.radio("Show results for", ["Compare both", "Full experiment", "First 12 weeks"],
+                  horizontal=True)
+if window == "Compare both":
+    st.table(results)
+else:
+    st.table(results[[window]])
+
+st.caption(
+    "SD means standard deviation. The full estimate is about a quarter of a "
+    "standard deviation in overall performance. The 13% headline comes from a "
+    "separate analysis of calls answered. The early estimate is less precise."
+)
+
 
