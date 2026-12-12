@@ -18,6 +18,29 @@ with st.container(border=True):
     st.metric("More calls answered by the home group", "+13%")
     st.write("Home workers spent more minutes working per shift and handled more calls per minute.")
 
+# Jump links go immediately below the summary, outside its container.
+st.html("""
+<nav class="study-jumps" aria-label="Jump to a section">
+    <strong>Jump to</strong>
+    <a href="#weekly-calls" target="_self">Weekly calls</a>
+    <a href="#results" target="_self">Results table</a>
+    <a href="#exam-questions" target="_self">Exam questions</a>
+    <a href="#game" target="_self">Mini-game</a>
+</nav>
+<style>
+.study-jumps { display:flex; flex-wrap:wrap; align-items:center; gap:.45rem; }
+.study-jumps strong { font-size:.9rem; margin-right:.25rem; }
+.study-jumps a {
+    color:inherit; border:1px solid currentColor; border-radius:999px;
+    padding:.25rem .8rem; font-size:.9rem; text-decoration:none;
+}
+.study-jumps a:hover, .study-jumps a:focus-visible {
+    background:#17675c; border-color:#17675c; color:white;
+}
+:is(#weekly-calls, #results, #exam-questions, #game) { scroll-margin-top:5rem; }
+</style>
+""")
+
 from io import StringIO
 import pandas as pd
 
@@ -110,7 +133,7 @@ weekly_csv = """Week,Home,Office
 """
 weekly = pd.read_csv(StringIO(weekly_csv), parse_dates=["Week"]).set_index("Week")
 
-st.header("When did the groups pull apart?")
+st.header("When did the groups pull apart?", anchor="weekly-calls")
 st.write(
     "Before the experiment, everyone worked in the office. "
     "The lines group workers by their eventual assignment. "
@@ -139,7 +162,7 @@ home.metric("Home · calls per worker", f"{shown.loc[week, 'Home']:.1f}")
 office.metric("Office · calls per worker", f"{shown.loc[week, 'Office']:.1f}")
 
 #results table and a switch for the time window
-st.header("Was the gain already visible in the first 12 weeks?")
+st.header("Was the gain already visible in the first 12 weeks?", anchor="results")
 st.write(
     "Here we compare changes in overall performance for the two groups. "
     "Both estimates include the same weeks before the experiment."
@@ -171,7 +194,7 @@ st.caption(
 
 #exam-style questions
 
-st.header("How would you defend the result?")
+st.header("How would you defend the result?", anchor="exam-questions")
 st.write("Try each question before opening the suggested answer.")
 
 with st.expander("1. What does 0.2324 mean? How does it relate to the 13% headline?"):
@@ -209,21 +232,118 @@ st.markdown(
     "[See the group's replication code](https://github.com/marloniboni/DoesWorkingFromHomeWork-replication)"
 )
 
-#Optional game
-with st.expander("Optional game · Make sure the home worker actually works"):
-    if "nudges" not in st.session_state:
-        st.session_state.nudges = 0
+# Optional game. Each entry gives the current scene and the next button label.
+st.header("The 8 a.m. shift", anchor="game")
+st.caption("Optional mini-game · Click the worker or the room five times to start the shift.")
 
-    def nudge():
+shift_stages = [
+    ("Fast asleep", "Ring the alarm"),
+    ("One eye open", "Open the curtains"),
+    ("Sitting up", "Feet on the floor"),
+    ("Out of bed", "Grab the headset"),
+    ("Headset on", "Answer the first call"),
+    ("First call answered. The shift has started!", "Play again"),
+]
+
+if "nudges" not in st.session_state:
+    st.session_state.nudges = 0
+
+def next_scene():
+    # The next click after the last scene starts a fresh game.
+    if st.session_state.nudges == len(shift_stages) - 1:
+        st.session_state.nudges = 0
+    else:
         st.session_state.nudges += 1
 
-    def restart():
-        st.session_state.nudges = 0
+# Embedded PNG with six equally sized pictures stacked vertically, from bed to desk.
+# Keeping the artwork here lets you paste the entire app into Streamlit Playground.
+room_art = (
+    "iVBORw0KGgoAAAANSUhEUgAAAQAAAAJACAMAAABVHEilAAAAqFBMVEX/+ej89t//8NH/8M37787568v/5qrw5MXp273G4de9"
+    "29Cy377xzaDZzanE1LPIz6yy0srru4nvuXHlvInfuIvmsYfVtW/Wr2nQmm7PlHDClHOnxceMxqyctayWsL6LnqhPmoynlXfN"
+    "k3LUklOugGGsfmK8fWe8eF61dVyxdFiyc0Wmak2acV+pZ1V6Vkd2VkR1j5Flk3dljXVofYdTZ3ooZ2FIOzgkO0DwipbGAAAP"
+    "KUlEQVR42u2dDXvbthWF5SZS2Hab21RaPMVb1NRxts6JNSW0/v8/G79JkCDxQYDEvTinjWPLkh/hFUBCsnLeTRJ5NgAQO4C/"
+    "Rh4AqKfCs4tQPgZEDyBLmp6KpJ3Ib6V/zfXyvywOAMgfaQIA0ngBnMqxpG6WwFYacwDKQ4SzI0p2twzGvxAAjTG5O6SW98vV"
+    "QfBDk+22/dwQQDaYV3mmBvX8/FqM/Tklv2NJSADq8U8SsADw5cuXiVUQDoBq/NdpAnMAfPv2rUcgDQvAqwbAq0kAf2ujApA/"
+    "yOMA0pAA1PP/+mqSQAfA27dvtQG8e/eOHYC3eWYA+PjxY5pmHz6GBeC6JIAyAQG41sNfAkDy7zKhLQFdAJfZx4DAAIgElGeB"
+    "y+VichagAeC5M34FgMulJBA2gJ2nnWAN4DIF4L+mcQ9gt/P0XKAef0YgZAA7YwB6zwYzAJcmzABovR7w+vWlk9eTs0Vvfetc"
+    "TwQwzBiAYWa+jtN/LnAJBMDYCyJeAOg+G/QG4O/DjACQXJMBgEQyrHoBnM/b7bldA+sC8PbL0ef+tD5/EABUkR0FZt/btX7N"
+    "YgXgQ/QA8s2wYwBBvD9gCKCTAsBt8X8WAIgUQJN4ADSPeRfAbWwAyj1hwACukrhdAmnYS8A7gPQcOoB/9jIJ4GQKoL8E2AJ4"
+    "Fkd5Hj8L9L71TApA95enKgDtPIgUQLH8mQEoXszSBpCyWgInYwDMlkAx8FND4CQBUOQly9YkdADkI68BnEYAvNThCeDUYhgu"
+    "gSINgAOZd8lqHwRPdSoKnfcK393d5X/u7l5aAHcmCRHAH1+/fv1DCuA0DeBQhj6APN3paQTgSgmA/MnQGID2VCgCyLOpARR/"
+    "bTYkjgLaAJLeBOgBSJKbm5vOEjgcbvLs75vsewnr1Y3B0+AhgEQcvwLAzU12vftBgiUgBzByIkgkAH74oXjEHw/TAE7yrDfp"
+    "+5dMAkiEeysHUCccANm9ywZ2NzPCfnAGAGkIAUhlT4e7ADphCiAZBSDPSSs+AWSn2QyAo3/V1n0zgykA4QDQflF8Vp1IAIA1"
+    "gKn4BFCe5gy2m8IbxZrB/6MbPwD2LAGkWikBeNscmgP4Sx4VgN+rFPd+7L2GZgD2v3tJ77mO4tqDGVBd/p8m5ddeAHhCsCIA"
+    "vXQAeEHgB8CximsA+/3RdfJhHI/Xq9aVBwCqy1sA5dceAThHsACAmekD2K8IQHLLFQC4RbAAAOGqE9lLIwPgEoETAP1sPlUp"
+    "7n32V5ZPGpECyCO5/JOjlPfterW9pTS6M+BBYxKMATCYBQ+OZ8CDegbYAjiaANhTAFBeSR/AEMEEgAbB5xnJf/znz9fr1HUW"
+    "BXA0AVAh8A3g6WlJAEcjAAWC7D7+apvn7k5YdoXlAYgIlAAyBLNmQBdAGDNAJKABYD9/CUzHHoD14XlvlM+eIwcwkY3mVuLB"
+    "cFO0HgDtu93bCM2JGYBfvWU4A9RxAkBzts09DVosAQAIDsDx6bffnp48fgCA0AGE9uMBAABiB/Ap8myOkQcAkgT1+gAAvwD8"
+    "AvALoF4ffoGmTE2vHcvoygkpv4CqW19o2OfoF6AOYLZfQFUlJzTsc/QLeABAyy/Qjulf3Wy3wpcmAIj5BZwDoOYXcA2AnF/A"
+    "PQBifgHHAOj5BdYGsLpfoB3TG4cACPkFfAAg5RfQWAJtuTRHv4AawM4EAD2/gBLAzhQAMb+ACsDOEAA5v4BzANT8Au4BEPML"
+    "eABA1S8wDSACv8D0CyIR+AUmAcTgFzifmwVQ9AkKOyH+foG8KlEEUKV5NsC8Xh8Asgbt5QAE2C1et6pL6/X73co8AZwBYKpZ"
+    "OhIAI36BfsM+ACT86vUpLQEA8OEXiBEA/AJjo/wzcgB/xucXyKtlGQLQ9Qs07eLt+OPzC5T16lH6BbYvrAGo/QLPTbf0y0uM"
+    "fgHbfnk2fgHBMGDgGGDjF6AJwKFfYLPpANhsmsrUaPwCw375U1x+gX69eoR+ARUA9n4BsV8+Qr+AmLj9AkwBwC+Aen0AgF8A"
+    "fgH4BeAXgF8AfgH4BeAXgF8AfgH4BeAXgF8AfgH4BeAXgF8AfgH4BeAXgF8AfgHU6wMA6vUBAO3yAAAA8AvALwC/APwCCer1"
+    "AQB+AfgF4BeAXyA6v4BhLZbNbZKg/QLKXn1Jyz4rvwB9ADP9AsoaOUnLPiu/gBcAlPwCxWDeS7Ldyi7VAkDKL+ABAC2/gHsA"
+    "xPwCPgCQ8guUAN7kcQOAml9gfQAr+wXKXv0qYwCKYt2AAczxC+gAKJuFdyYAGsFA8H4BjYPgbtcS0J8BVPwCagC7XYeA/lmA"
+    "il/ABwBSfgH3AIj5BTwAoOUX8AGAlF/A+VmApF9A8VygGr9YK5lw8guYvCDC0i9gAICnX+D9+6opsJn1RZ9gb1EU/cIc/QLl"
+    "4CQAeheWBcsM6/X1AbSHQYYAivrs5QCE1C3eATBVr39mC2CiWDl6AJJwB1A95mLP8FA0wQzAbW+svZ7h8AC4rdcfrvO2ZjfQ"
+    "JeAawNj4Awbg0i8gBVBVbDIHMNIu3+kZjrNeX6jZBYA4/AL6xwCWfoFBHg9MAGj6BQZpanbj8AvwBqDhF5Dk1NQJx+AXkKQF"
+    "EINfgBEAO78ARQBO/QJCxGNAdTZk7xcQkzU/9ACw9wtoA+DqFxATQLf4in6BMACs6ReoAHzvJiq/QAHg/p4VAJtydQHA9wj9"
+    "AhIAsfoFogZQz4Wo/QKTAGLwC+QAovYLqACw9wsoAXD3C1T3IF6/gBYA+AXgF4BfAH4B+AXgF4BfAH4B+AXgF4BfAH4B+AXg"
+    "F4BfAH4B1OsDAOr1AQDt8gAAAPALwC8AvwD8Agnq9QEAfgH4BeAXgF8gTL+ARSeW5c2SMP0CRt36bcM+H78AAwDz/AJGVXJt"
+    "wz4fv4AfAIT8AtlNf5Fnux35hhoAJb+ADwCk/AIeANDyC3gBQMkvUAEoqtXHARSdqpoAiPkFtABUrbKeAKzrF8gBvGkiB9D0"
+    "CgcLYIZfQANAp1naAAAVv4DGQdAOABW/gHsAxPwCXgBQ8gt4AEDLL6CzETI7CxDzC2jtBI32AcT8AnpbYZOdID2/gPZzAaFS"
+    "kpFfwPwFEWZ+AWMA3PwC3endme5Z1eBgCdx2FANc/ALi+hYB9C5sCpZZ1esbAWgPgwwBFI/ucgCC6RbvT29lvT43AOexAMB2"
+    "9FusATSPeRdAbyIwA3A79AsED8Bhvf7YOg97CTgFQPEY4NAv4BRAXkrOwS+gAjDSLN14KcjX688FcIgTwEuoAGzq9W0BVCW0"
+    "9P0CswBcD/T9AqooZoD3OeDdL8AJgJ1fwOJdsiEeA+z9AvqdtZ08HtYG4M4vYAegDgO/QPAAfPsFrI4Cy/Wu+/cLjGXybrVa"
+    "Cvp+ASsCHSlBnH4BnwBI+AUcAljdL3CvDCEAdn4BVgDmlavbLIG5DIKq15d8Ia/XBwB3G6Gg/AJj8QkgKL/AJIA9SwCpVgZ+"
+    "gbUB+PILqAA0zfJ5D3/9kZNfQAmgRuAWQDh+Aa12eTIA/NXrH4/50OuPUfoF6AFwXK+/JoAg/AL0ADj2C+RD3wcGYFG/QAGg"
+    "+BipX6AFEKlfgBYA934BceMSoV9ABAC/APwC8AvALwC/APwC8AvALwC/APwC8AugXR4AAAB+AfgF4BeAXwD1+gAAvwD8AvAL"
+    "wC8QnF/A/GfY3i4J0y9g/rgHCSCNF8Bcv4D5PxvVAUDIL+ADACm/wE8j2W7HvqMEQMsv4B4AMb+ADoCiU1QXADW/gAaAqlVW"
+    "GwAtv0AxpqJafQxA0yusBYCcX0AJoNMs7QXA2n6BavQDBJQAzPILkAcwt1xdeRC0BEDGL+AaADm/gPo0aHYWIOcXcL4PoOYX"
+    "cL4TpOYX8PBkiJZfwAcAUn4BfQBnQTCQcPEL2LwgwsovYAGAl19AmN6d6Z71CQ6WQNXAy8ov8NMEgN6FDYCtA+lsMPX6RgDq"
+    "RkmWAIpHdzkAwXSL96e3Tr0+KwA2foGIAIx8izMAnXp9ZgDM/QLrA1jZL8AMAMVjwMp+ARcADB84En6BYAEs5RcwG8GsLn4A"
+    "CNEvYAxgRg93kH6BxOiddmk6R0YQpF/ADoDdHAjSLxAqgMX8AoYArkscAxb2Cxjl8Xq1nwKB+gXMADw+ljshpwDW9QuYAihj"
+    "ByBIv0Bi+PbGMl4BLOsXMANQywhmdDCH5hewAnBwDmA9v4AtADZ+AYcAaPoFQgWwmF8gXAAL+QUcAqBZrw8AVhuhEx+/gEMA"
+    "NP0CfABY+gXWBrC6X8Aoyip6gn4BtwAI+gVIAPDpFzCKuomdnl+AHgDH9fr7FQEE4RcwQhAEAMd+ASMECwFY1C9QRa/VrNQQ"
+    "TMkI6PkFjGZB8dg/OJ4BK/sFjAisDsC9X0CGYLQPV9zl8PALyBD4BgC/APwC8AvALwC/APwCqNcHANTrAwDK1QEAAAAAfgH4"
+    "BeAXgF8A9foAAL8A/ALwC8AvAL8A/ALwC8AvAL+AHoAfR7Ldtp8XnaLNV8z8AhoAqlZZXQDE/AJqAE2vsB4Aan4BJYBOs7Qm"
+    "AFp+gWJMRbW6GwDk/AKrA1jbL1CNfoCAEoBZfgFfABQHgXD8Aq7PAuT8As73AdT8As53gtT8AjoAxDDzC7gHQMwv4AEALb+A"
+    "DwCk/AL6AOAXgF+ApV9AmN6d6Z71CQ6WAEe/wI8TAHoX8vQLGAHg6BcQH93lAATTLd6f3qjXBwD4BeAXgF8goCUgH19EfoEx"
+    "AD/3Qs4vMK+E3RWAFf0CSwIIsV5/Zgt9B0DKGsBYC30FINUCEKRfYGYJewsgnQRw4g0gLf/L8zMxv8DcFvoMQDHsEsDEDAjV"
+    "L5BYtNBLD4JpfRAg5hewaaG/jgCYPAgG7BcwbqHX2QdQ8gskpsWTJx0AhPwCpiX0PQD0/QLLAAjYLzALAAe/gA2A/o6ItF/A"
+    "HEApY2gAUPcLTKdpl5cCYOEXsAFw4uQXMAfAzC+QqH51WLbLd7vMedXrAwANAP78AjoviOdD+N5LwsUvEDSAJfwCHgDQ8gso"
+    "U+3y+gDY+AV0CXzXI0DPL6A9Bbp+AQcAgvEL6DaEC8XK4z3M9PwCQQBY0y/gGAA9v0AQANb0CywEIFy/gK4lQPALTOkIqPkF"
+    "1KV5FjOAkl9gdQAr+wW0u8WFXvVB1Tpdv4AjAPALwC8AvwD8AvALwC+Aen0AQL0+AKBcHQAAAADgF4BfAH4BVf4PTsh52cGS"
+    "xzIAAAAASUVORK5CYII="
+)
 
-    if st.session_state.nudges < 5:
-        st.write("Click the sleeping worker five times to start the shift.")
-        st.button("🛌  Nudge the sleeping worker", on_click=nudge)
-        st.caption(f"{st.session_state.nudges} of 5 nudges")
-    else:
-        st.subheader("🧑‍💻  Headset on. The shift has started!")
-        st.button("Play again", on_click=restart)
+step = st.session_state.nudges
+last_step = len(shift_stages) - 1
+status, action = shift_stages[step]
+
+# The picture is part of a native Streamlit button. Its label and keyboard
+# controls also work without the artwork. CSS only styles this game's button.
+st.html(f"""
+<style>
+.st-key-shift_scene button {{
+    display:flex; flex-direction:column; align-items:center; gap:0;
+    width:100%; height:auto; padding:0 0 .45rem; overflow:hidden;
+    color:#fff9e9; background:#204c49; border:2px solid #315952; border-radius:.7rem;
+}}
+.st-key-shift_scene button::before {{
+    content:""; display:block; width:100%; aspect-ratio:256 / 96; margin-bottom:.45rem;
+    background-image:url("data:image/png;base64,{room_art}");
+    background-size:100% {len(shift_stages) * 100}%;
+    background-position:center {100 * step / last_step}%;
+    background-repeat:no-repeat; image-rendering:pixelated;
+}}
+.st-key-shift_scene button:hover {{ background:#29625b; color:white; border-color:#429688; }}
+.st-key-shift_scene button:focus-visible {{ outline:3px solid #cd882f; outline-offset:3px; }}
+.st-key-shift_scene button:active::before {{ filter:brightness(1.07); }}
+</style>
+""")
+
+with st.container(key="shift_scene"):
+    st.button(action, key="advance_shift", on_click=next_scene, use_container_width=True)
+st.progress(step / last_step, text=f"{step} of {last_step} nudges · {status}")
