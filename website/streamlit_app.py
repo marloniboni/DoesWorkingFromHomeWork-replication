@@ -208,3 +208,22 @@ st.markdown(
     "[Read the paper](https://doi.org/10.1093/qje/qju032) · "
     "[See the group's replication code](https://github.com/marloniboni/DoesWorkingFromHomeWork-replication)"
 )
+
+#Optional game
+with st.expander("Optional game · Make sure the home worker actually works"):
+    if "nudges" not in st.session_state:
+        st.session_state.nudges = 0
+
+    def nudge():
+        st.session_state.nudges += 1
+
+    def restart():
+        st.session_state.nudges = 0
+
+    if st.session_state.nudges < 5:
+        st.write("Click the sleeping worker five times to start the shift.")
+        st.button("🛌  Nudge the sleeping worker", on_click=nudge)
+        st.caption(f"{st.session_state.nudges} of 5 nudges")
+    else:
+        st.subheader("🧑‍💻  Headset on. The shift has started!")
+        st.button("Play again", on_click=restart)
