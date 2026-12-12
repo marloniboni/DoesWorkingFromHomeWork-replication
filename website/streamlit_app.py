@@ -4,7 +4,9 @@ import streamlit as st
 
 st.set_page_config(page_title="The Ctrip experiment", page_icon="☎")
 st.title("Does working from home work?")
-st.caption("Shanghai, 2010–2011 · Bloom, Liang, Roberts and Ying (2015)")
+st.caption(
+    "Shanghai, 2010–2011 · [Bloom, Liang, Roberts and Ying (2015)](https://doi.org/10.1093/qje/qju032)"
+)
 
 with st.container(border=True):
     st.subheader("What did Ctrip test?")
