@@ -162,7 +162,7 @@ else:
     st.table(results[[window]])
 
 st.caption(
-    "SD means standard deviation. The full estimate is about a quarter of a "
+    "The full estimate is about a quarter of a "
     "standard deviation in overall performance. The 13% headline comes from a "
     "separate analysis of calls answered. The early estimate is less precise."
 )
