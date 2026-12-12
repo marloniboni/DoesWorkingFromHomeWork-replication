@@ -167,4 +167,42 @@ st.caption(
     "separate analysis of calls answered. The early estimate is less precise."
 )
 
+#exam-style questions
 
+st.header("How would you defend the result?")
+st.write("Try each question before opening the suggested answer.")
+
+with st.expander("1. What does 0.2324 mean? How does it relate to the 13% headline?"):
+    st.write(
+        "The change in overall performance was 0.2324 standard deviations higher "
+        "for the group assigned home. The 13% figure measures a change in calls "
+        "answered. The two outcomes use different units."
+    )
+
+with st.expander("2. Why use a birthday rule? What do the two fixed effects add?"):
+    st.write(
+        "If workers chose where to work, home and office workers might differ "
+        "in motivation or home conditions. The birthday rule makes the groups "
+        "comparable on average at assignment. Employee fixed effects absorb "
+        "stable worker differences. Week fixed effects absorb shocks shared "
+        "by both groups, such as busy travel weeks."
+    )
+    st.latex(r"Y_{i,t}=\alpha(\mathrm{Treat}_i\times\mathrm{Experiment}_t)+\beta_t+\gamma_i+\varepsilon_{i,t}")
+    st.write("Here α is the effect of being assigned to work from home.")
+
+with st.expander("3. More office workers quit. Does the early estimate reveal the direction of bias?"):
+    st.write(
+        "In the office group, 41 of 118 workers quit, compared with 21 of 131 "
+        "in the home group. If lower performers leave the office group, its "
+        "remaining average can rise. Fixed effects already absorb stable "
+        "performance differences. Bias can still arise if quitting is related "
+        "to changes in performance or to different treatment effects. "
+        "Learning could also change performance over time. The shorter window "
+        "cannot isolate the effect of quitting, and the difference between "
+        "the two overlapping estimates was not formally tested."
+    )
+
+st.markdown(
+    "[Read the paper](https://doi.org/10.1093/qje/qju032) · "
+    "[See the group's replication code](https://github.com/marloniboni/DoesWorkingFromHomeWork-replication)"
+)
