@@ -42,6 +42,7 @@ st.html("""
 """)
 
 from io import StringIO
+import altair as alt
 import pandas as pd
 
 #Block of weekly Data
@@ -148,8 +149,22 @@ if period == "Before":
 elif period == "During":
     shown = weekly[weekly.index >= "2010-12-06"]
 
-st.line_chart(shown, color=["#00685c", "#a84b22"],
-              x_label="Week", y_label="Average calls per worker")
+# st.line_chart started the y-axis at -200, which flattened both lines.
+# Altair lets the axis start near the data instead of at zero.
+long = shown.reset_index().melt("Week", var_name="Group", value_name="Calls")
+nearest = alt.selection_point(nearest=True, on="pointerover", fields=["Week"], empty=False)
+lines = alt.Chart(long).mark_line().encode(
+    x=alt.X("Week:T", title="Week", axis=alt.Axis(format="%b %Y")),
+    y=alt.Y("Calls:Q", title="Average calls per worker", scale=alt.Scale(zero=False)),
+    color=alt.Color("Group:N", title=None,
+                    scale=alt.Scale(domain=["Home", "Office"], range=["#00685c", "#a84b22"]),
+                    legend=alt.Legend(orient="bottom")),
+)
+points = lines.mark_point(filled=True).encode(
+    opacity=alt.condition(nearest, alt.value(1), alt.value(0)),
+    tooltip=[alt.Tooltip("Week:T", format="%d %b %Y"), "Group:N", alt.Tooltip("Calls:Q", format=".1f")],
+).add_params(nearest)
+st.altair_chart(lines + points)
 st.caption(
     "Each point is an average among workers with a recorded call count that week. "
     "The 29 November transition week appears only in All weeks. "
