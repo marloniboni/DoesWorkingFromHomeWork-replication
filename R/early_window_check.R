@@ -1,6 +1,6 @@
 # Run the main regression first so we can compare it with the shorter version.
 # Open the project folder and make sure haven is installed.
-source("table2_col1.R")
+source(file.path("R", "table2_col1.R"))
 
 # Keep all weeks before the experiment and the first 12 experiment weeks.
 experiment_weeks <- sort(unique(sample$year_week[sample$experiment_treatment == 1]))
